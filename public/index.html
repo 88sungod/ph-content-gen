@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PH Content Generator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; color: #1a1a1a; min-height: 100vh; padding: 2rem 1rem; }
+  .container { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 20px; font-weight: 600; margin-bottom: 0.25rem; }
+  .subtitle { font-size: 13px; color: #666; margin-bottom: 1.5rem; }
+  .card { background: #fff; border: 1px solid #e5e5e2; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+  .section-label { font-size: 11px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.75rem; }
+  .row { margin-bottom: 0.875rem; }
+  .row:last-child { margin-bottom: 0; }
+  label { font-size: 13px; color: #555; display: block; margin-bottom: 4px; }
+  input, textarea { width: 100%; font-size: 14px; padding: 8px 10px; border: 1px solid #ddd; border-radius: 8px; background: #fafafa; color: #1a1a1a; outline: none; font-family: inherit; }
+  input:focus, textarea:focus { border-color: #378ADD; background: #fff; }
+  textarea { resize: vertical; min-height: 64px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .lang-toggle { display: flex; gap: 6px; flex-wrap: wrap; }
+  .lang-btn { font-size: 12px; padding: 5px 12px; border-radius: 8px; border: 1px solid #ddd; cursor: pointer; color: #555; background: #fff; font-family: inherit; }
+  .lang-btn.active { background: #E6F1FB; color: #185FA5; border-color: #85B7EB; font-weight: 600; }
+  .generate-btn { width: 100%; padding: 12px; font-size: 15px; font-weight: 600; cursor: pointer; background: #1a1a1a; color: #fff; border: none; border-radius: 10px; font-family: inherit; margin-bottom: 0.5rem; }
+  .generate-btn:hover { background: #333; }
+  .generate-btn:disabled { background: #999; cursor: not-allowed; }
+  .progress-bar { height: 3px; background: #eee; border-radius: 2px; margin-bottom: 0.5rem; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: #378ADD; border-radius: 2px; transition: width 0.4s ease; }
+  .status { font-size: 13px; color: #888; text-align: center; min-height: 20px; margin-bottom: 1.25rem; }
+  .tab-bar { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .tab { font-size: 13px; padding: 6px 14px; border-radius: 8px; border: 1px solid #ddd; cursor: pointer; color: #555; background: #fff; }
+  .tab.active { background: #f0f0ee; color: #1a1a1a; font-weight: 600; border-color: #bbb; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .content-block { background: #f9f9f7; border: 1px solid #e5e5e2; border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; }
+  .block-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+  .badge-green { background: #EAF3DE; color: #3B6D11; }
+  .badge-blue { background: #E6F1FB; color: #185FA5; }
+  .badge-purple { background: #EEEDFE; color: #3C3489; }
+  .badge-coral { background: #FAECE7; color: #712B13; }
+  .copy-btn { margin-left: auto; font-size: 12px; color: #666; background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+  .copy-btn:hover { background: #f0f0ee; }
+  .copy-btn.copied { color: #3B6D11; border-color: #97C459; }
+  .content-text { font-size: 13px; color: #1a1a1a; line-height: 1.75; white-space: pre-wrap; word-break: break-word; }
+  .results { display: none; }
+  @media(max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>PH Ecommerce Content Generator</h1>
+  <p class="subtitle">TikTok scripts, Shopee descriptions & image hooks — in Taglish, Tagalog, or English</p>
+
+  <div class="card">
+    <div class="section-label">Product Info</div>
+    <div class="row">
+      <label>Product name</label>
+      <input type="text" id="pname" placeholder="e.g. MAX 220g Butane Gas Canister" />
+    </div>
+    <div class="grid2">
+      <div class="row">
+        <label>Price (₱)</label>
+        <input type="text" id="pprice" placeholder="e.g. 239" />
+      </div>
+      <div class="row">
+        <label>Original price (₱) optional</label>
+        <input type="text" id="pprice-orig" placeholder="e.g. 398" />
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="row">
+        <label>Specs / variants</label>
+        <input type="text" id="pspec" placeholder="e.g. 4pcs / 8pcs" />
+      </div>
+      <div class="row">
+        <label>Ratings & sales optional</label>
+        <input type="text" id="psocial" placeholder="e.g. 4.9★ | 8K+ sold" />
+      </div>
+    </div>
+    <div class="row">
+      <label>Key features (comma-separated)</label>
+      <textarea id="pfeatures" placeholder="e.g. 220g full gas, universal fit, ready stock PH, fast shipping, free returns"></textarea>
+    </div>
+    <div class="grid2">
+      <div class="row">
+        <label>Target audience</label>
+        <input type="text" id="ptarget" placeholder="e.g. housewives, campers, BBQ lovers" />
+      </div>
+      <div class="row">
+        <label>Use cases</label>
+        <input type="text" id="pscene" placeholder="e.g. home cooking, camping, BBQ" />
+      </div>
+    </div>
+    <div class="row">
+      <label>Extra notes optional</label>
+      <input type="text" id="pnotes" placeholder="e.g. limited promo, free voucher, holiday sale" />
+    </div>
+
+    <div class="section-label" style="margin-top:1rem;">Language preference</div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('taglish')" id="lang-taglish">Taglish (default)</button>
+      <button class="lang-btn" onclick="setLang('tagalog')" id="lang-tagalog">Tagalog</button>
+      <button class="lang-btn" onclick="setLang('english')" id="lang-english">English</button>
+    </div>
+  </div>
+
+  <button class="generate-btn" id="genBtn" onclick="generate()">Generate all content ↗</button>
+  <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+  <div class="status" id="status"></div>
+
+  <div class="results" id="results">
+    <div class="tab-bar">
+      <div class="tab active" onclick="switchTab('tiktok')">TikTok scripts</div>
+      <div class="tab" onclick="switchTab('shopee')">Shopee description</div>
+      <div class="tab" onclick="switchTab('hooks')">Image hooks</div>
+    </div>
+
+    <div id="tab-tiktok" class="panel active">
+      <div class="content-block">
+        <div class="block-header">
+          <span class="badge badge-green">Home / housewife</span>
+          <span class="badge badge-purple" id="lb1">Taglish</span>
+          <button class="copy-btn" onclick="copyBlock('tiktok-home', this)">Copy</button>
+        </div>
+        <div class="content-text" id="tiktok-home">—</div>
+      </div>
+      <div class="content-block">
+        <div class="block-header">
+          <span class="badge badge-blue">Camping / outdoor</span>
+          <span class="badge badge-purple" id="lb2">Taglish</span>
+          <button class="copy-btn" onclick="copyBlock('tiktok-outdoor', this)">Copy</button>
+        </div>
+        <div class="content-text" id="tiktok-outdoor">—</div>
+      </div>
+    </div>
+
+    <div id="tab-shopee" class="panel">
+      <div class="content-block">
+        <div class="block-header">
+          <span class="badge badge-blue">English</span>
+          <button class="copy-btn" onclick="copyBlock('shopee-en', this)">Copy</button>
+        </div>
+        <div class="content-text" id="shopee-en">—</div>
+      </div>
+      <div class="content-block">
+        <div class="block-header">
+          <span class="badge badge-green" id="lb3">Taglish</span>
+          <button class="copy-btn" onclick="copyBlock('shopee-tl', this)">Copy</button>
+        </div>
+        <div class="content-text" id="shopee-tl">—</div>
+      </div>
+    </div>
+
+    <div id="tab-hooks" class="panel">
+      <div class="content-block">
+        <div class="block-header">
+          <span class="badge badge-coral">6 image copy hooks</span>
+          <button class="copy-btn" onclick="copyBlock('hooks-all', this)">Copy all</button>
+        </div>
+        <div class="content-text" id="hooks-all">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentLang = 'taglish';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('lang-' + lang).classList.add('active');
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelector(`[onclick="switchTab('${name}')"]`).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function copyBlock(id, btn) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  navigator.clipboard.writeText(el.innerText).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function getVal(id) { return document.getElementById(id).value.trim(); }
+function setProgress(pct) { document.getElementById('progress').style.width = pct + '%'; }
+
+function getLangInstruction() {
+  if (currentLang === 'taglish') return 'Write in natural Taglish — mix Filipino and English fluidly the way real Filipinos talk and type online. English product terms and numbers are fine, but the conversational flow should feel Filipino-native. Avoid sounding stiff or overly translated.';
+  if (currentLang === 'tagalog') return 'Write primarily in Tagalog/Filipino. Only use English for product names, numbers, and technical terms with no natural Filipino equivalent.';
+  return 'Write primarily in English, but you may sprinkle Tagalog words/phrases naturally where it adds warmth (e.g. "sulit", "maaasahan", "grabe").';
+}
+
+async function callAPI(system, prompt) {
+  const res = await fetch('/api/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ system, prompt }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'API error');
+  return data.result;
+}
+
+async function generate() {
+  const name = getVal('pname');
+  if (!name) { document.getElementById('status').textContent = 'Please enter a product name.'; return; }
+
+  const productInfo = [
+    `Product: ${name}`,
+    `Price: ₱${getVal('pprice')}${getVal('pprice-orig') ? ' (original ₱' + getVal('pprice-orig') + ')' : ''}`,
+    `Specs: ${getVal('pspec')}`,
+    `Social proof: ${getVal('psocial')}`,
+    `Key features: ${getVal('pfeatures')}`,
+    `Target audience: ${getVal('ptarget')}`,
+    `Use cases: ${getVal('pscene')}`,
+    `Notes: ${getVal('pnotes')}`,
+  ].join('\n');
+
+  const langNote = getLangInstruction();
+  const langLabel = currentLang === 'taglish' ? 'Taglish' : currentLang === 'tagalog' ? 'Tagalog' : 'English';
+  ['lb1','lb2','lb3'].forEach(id => document.getElementById(id).textContent = langLabel);
+
+  const sysBase = `You are an expert ecommerce copywriter for the Philippine market, specializing in Shopee and TikTok Shop. You write high-converting content that feels native and authentic to Filipino buyers. ${langNote} Use emojis strategically. Focus on value, trust, and relatability.`;
+
+  const steps = [
+    {
+      id: 'tiktok-home', pct: 20,
+      label: 'Writing TikTok script — home/housewife version...',
+      prompt: `Write a TikTok video script targeting housewives and home cooks. Structure: [HOOK 0-3s] relatable pain point; [PROBLEM 3-8s] show the struggle with a *scene direction*; [REVEAL 8-15s] product as solution; [PROOF 15-22s] social proof + key benefits; [CTA 22-28s] urgency + order now. Include *scene directions* and text overlay notes. ${langNote}\n\nProduct:\n${productInfo}`,
+    },
+    {
+      id: 'tiktok-outdoor', pct: 40,
+      label: 'Writing TikTok script — camping/outdoor version...',
+      prompt: `Write a TikTok video script targeting camping, hiking, and BBQ enthusiasts. Structure: [HOOK 0-3s] bold statement; [SCENE 3-8s] outdoor setting with *direction*; [SOLUTION 8-15s] product reveal + specs; [CREDIBILITY 15-22s] social proof; [CTA 22-28s] urgency. Include *scene directions* and text overlay notes. ${langNote}\n\nProduct:\n${productInfo}`,
+    },
+    {
+      id: 'shopee-en', pct: 60,
+      label: 'Writing Shopee description (English)...',
+      prompt: `Write a complete Shopee product listing in English. Include: headline, emoji bullet key selling points, "Perfect for" section, package options, urgency/CTA, social proof. Make it scannable and conversion-focused.\n\nProduct:\n${productInfo}`,
+    },
+    {
+      id: 'shopee-tl', pct: 80,
+      label: `Writing Shopee description (${langLabel})...`,
+      prompt: `Write a complete Shopee product listing. ${langNote} Include: catchy headline, emoji bullet benefits, "Pwede gamitin para sa" use-case section, package options, CTA, social proof. Warm, trustworthy, and relatable.\n\nProduct:\n${productInfo}`,
+    },
+    {
+      id: 'hooks-all', pct: 95,
+      label: 'Writing image copy hooks...',
+      prompt: `Write 6 short image copy hooks for this product (for Shopee images and TikTok thumbnails). 2-3 lines max each, punchy and scroll-stopping. Angles: 1) pain point, 2) outdoor/camping scene, 3) price shock/value, 4) urgency/scarcity, 5) social proof, 6) seasonal/occasion. Label each with its angle. ${langNote}\n\nProduct:\n${productInfo}`,
+    },
+  ];
+
+  const btn = document.getElementById('genBtn');
+  btn.disabled = true;
+  document.getElementById('results').style.display = 'block';
+  setProgress(5);
+  steps.forEach(s => { document.getElementById(s.id).textContent = 'Generating...'; });
+
+  for (const step of steps) {
+    document.getElementById('status').textContent = step.label;
+    try {
+      const result = await callAPI(sysBase, step.prompt);
+      document.getElementById(step.id).textContent = result;
+    } catch(e) {
+      document.getElementById(step.id).textContent = 'Error: ' + e.message;
+    }
+    setProgress(step.pct);
+  }
+
+  setProgress(100);
+  document.getElementById('status').textContent = 'All content generated!';
+  btn.disabled = false;
+  switchTab('tiktok');
+}
+</script>
+</body>
+</html>
